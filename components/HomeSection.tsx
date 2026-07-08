@@ -27,7 +27,7 @@ export default function HomeSection({ onNavigateToMenu }: HomeSectionProps) {
               </h1>
 
               <p className="text-gray-600 text-base sm:text-lg leading-relaxed max-w-xl">
-                Nikmati kelezatan Ayam Penyet Cabe Ijo khas AA Sipit yang legendaris. Daging ayam empuk bumbu ungkep rempah pilihan dengan siraman sambal ijo ulek segar yang tak terlupakan sejak 2010.
+                Nikmati kelezatan Ayam Penyet Cabe Ijo khas AA Sipit yang legendaris. Daging ayam empuk bumbu ungkep rempah pilihan dengan siraman sambal ijo ulek segar yang tak terlupakan.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 pt-2">
