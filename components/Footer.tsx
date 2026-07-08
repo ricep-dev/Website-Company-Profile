@@ -1,6 +1,7 @@
 "use client";
 
-import { Share2, Phone, UtensilsCrossed } from "lucide-react";
+import Image from "next/image";
+import { Share2, Phone } from "lucide-react";
 
 interface FooterProps {
   setActiveTab?: (tab: string) => void;
@@ -26,9 +27,11 @@ export default function Footer({ setActiveTab }: FooterProps) {
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center border border-brand-green-light">
-                <img
+                <Image
                   src="/images/logo.png"
                   alt="Logo Ayam Penyet Cabe Ijo AA Sipit"
+                  width={40}
+                  height={40}
                   className="w-full h-full object-cover scale-110"
                 />
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Drumstick, Beef, Egg, GlassWater, Cookie, ShoppingBag, Plus } from "lucide-react";
 
 // Menu items data matching the mockup layout and images
@@ -204,10 +205,12 @@ export default function MenuSection() {
               >
                 {/* Image Section */}
                 <div className="relative aspect-square w-32 shrink-0 overflow-hidden bg-gray-100 sm:aspect-video sm:w-full">
-                  <img
+                  <Image
                     src={item.image}
                     alt={item.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 640px) 128px, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   
                   {/* Ribbons (BEST SELLER / MUST TRY) */}

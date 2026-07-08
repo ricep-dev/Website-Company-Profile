@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { MapPin, Clock, Phone, ExternalLink, Copy, Check, Compass, Navigation } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function LocationSection() {
   const [copied, setCopied] = useState(false);

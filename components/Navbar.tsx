@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, X, UtensilsCrossed } from "lucide-react";
+import Image from "next/image";
+import { Menu, X } from "lucide-react";
 
 interface NavbarProps {
   activeTab: string;
@@ -17,6 +18,16 @@ export default function Navbar({ activeTab, setActiveTab }: NavbarProps) {
     setIsOpen(false);
   };
 
+  const handlePromoClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setActiveTab("home");
+    setIsOpen(false);
+
+    window.setTimeout(() => {
+      document.getElementById("promo")?.scrollIntoView({ behavior: "smooth" });
+    }, 80);
+  };
+
   return (
     <nav className="bg-white border-b border-gray-100 shadow-xs sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -27,9 +38,12 @@ export default function Navbar({ activeTab, setActiveTab }: NavbarProps) {
             className="flex-shrink-0 flex items-center gap-2 cursor-pointer"
           >
             <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center border-2 border-brand-green-light">
-              <img
+              <Image
                 src="/images/logo.png"
                 alt="Logo Ayam Penyet Cabe Ijo AA Sipit"
+                width={48}
+                height={48}
+                priority
                 className="w-full h-full object-cover scale-110"
               />
             </div>
@@ -62,6 +76,7 @@ export default function Navbar({ activeTab, setActiveTab }: NavbarProps) {
             </a>
             <a
               href="#"
+              onClick={handlePromoClick}
               className="text-gray-500 hover:text-brand-green font-semibold text-sm transition-colors"
             >
               Promo
@@ -125,6 +140,7 @@ export default function Navbar({ activeTab, setActiveTab }: NavbarProps) {
           </a>
           <a
             href="#"
+            onClick={handlePromoClick}
             className="block px-3 py-2 rounded-md text-base font-semibold text-gray-600 hover:text-brand-green hover:bg-brand-green-light/30"
           >
             Promo

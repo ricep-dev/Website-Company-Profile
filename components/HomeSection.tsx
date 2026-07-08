@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { Award, Flame, Heart, ArrowRight } from "lucide-react";
+import PromoSection from "./PromoSection";
 
 interface HomeSectionProps {
   onNavigateToMenu: () => void;
@@ -23,7 +25,7 @@ export default function HomeSection({ onNavigateToMenu }: HomeSectionProps) {
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-brand-green leading-[1.1] tracking-tight">
                 Ingat Pedas, <br />
-                <span className="text-brand-red">Ingat "AA SIPIT"!</span>
+                <span className="text-brand-red">Ingat AA SIPIT!</span>
               </h1>
 
               <p className="text-gray-600 text-base sm:text-lg leading-relaxed max-w-xl">
@@ -50,10 +52,13 @@ export default function HomeSection({ onNavigateToMenu }: HomeSectionProps) {
             {/* Hero Right Image */}
             <div className="lg:col-span-5 relative flex justify-center">
               <div className="relative w-full max-w-[450px] aspect-square rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white transform rotate-2 hover:rotate-0 transition-transform duration-300">
-                <img
+                <Image
                   src="/images/ayam_penyet.png"
                   alt="Ayam Penyet Cabe Ijo AA Sipit"
-                  className="w-full h-full object-cover"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 450px"
+                  className="object-cover"
                 />
 
                 {/* Float Badge overlay */}
@@ -134,51 +139,7 @@ export default function HomeSection({ onNavigateToMenu }: HomeSectionProps) {
         </div>
       </section>
 
-      {/* Featured Promo Banner */}
-      <section className="py-12 bg-brand-green text-white relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-[#0f4b2a] rounded-full blur-3xl opacity-50 -mr-20 -mt-20"></div>
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#0f4b2a] rounded-full blur-3xl opacity-50 -ml-20 -mb-20"></div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8 text-center lg:text-left">
-
-            {/* Text Content */}
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
-                Lapar? Pesan Lewat GoFood Sekarang!
-              </h2>
-
-              <p className="mt-2 text-brand-green-light text-sm sm:text-base opacity-90 max-w-xl">
-                Kami siap mengantarkan hidangan hangat terlezat langsung ke depan
-                pintu rumah Anda dengan kemasan rapi dan aman.
-              </p>
-            </div>
-
-            {/* GoFood Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-
-              <a
-                href="https://gofood.co.id/en/jakarta/restaurant/ayam-penyet-cabe-ijo-aa-sipit-jl-kebon-kacang-9-7ce3bdf9-27b4-42b5-86d9-5208b63e7d1f"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white hover:bg-brand-cream text-brand-green px-6 py-3.5 rounded-full font-bold text-sm sm:text-base shadow-lg transition-all transform hover:-translate-y-1 hover:shadow-xl text-center"
-              >
-                GoFood Kebon Kacang
-              </a>
-
-              <a
-                href="https://gofood.co.id/en/jakarta/restaurant/ayam-penyet-cabe-ijo-aa-sipit-jl-tenaga-listrik-1-rt14-rw16-afe08519-3c66-43fd-90b0-26cca44831b0"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white hover:bg-brand-cream text-brand-green px-6 py-3.5 rounded-full font-bold text-sm sm:text-base shadow-lg transition-all transform hover:-translate-y-1 hover:shadow-xl text-center"
-              >
-                GoFood Tenaga Listrik
-              </a>
-
-            </div>
-          </div>
-        </div>
-      </section>
+      <PromoSection />
     </div>
   );
 }
