@@ -2,24 +2,38 @@
 
 @theme {
   --color-brand-green: #135c34;
+  --color-brand-green-dark: #0c3d22;
   --color-brand-green-light: #e8f2ea;
   --color-brand-red: #d92534;
+  --color-brand-gold: #f4b740;
   --color-brand-cream: #faf8f2;
+  --color-brand-ink: #17231c;
 }
 
 :root {
   --background: #faf8f2;
-  --foreground: #2d3748;
+  --foreground: #17231c;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbar for active category bar on mobile */
+::selection {
+  background-color: #135c34;
+  color: #ffffff;
+}
+
+/* Custom scrollbar for horizontal category bar on mobile */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -27,4 +41,3 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-

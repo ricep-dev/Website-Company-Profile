@@ -1,188 +1,245 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Clock, Phone, ExternalLink, Copy, Check, Compass, Navigation } from "lucide-react";
+import {
+  MapPin,
+  Clock,
+  Phone,
+  ExternalLink,
+  Copy,
+  Check,
+  Compass,
+  Navigation,
+  ShoppingBag,
+  MessageCircle,
+} from "lucide-react";
+import { BRANCHES, BRAND_INFO } from "@/lib/data";
 
 export default function LocationSection() {
+  const [selectedBranchId, setSelectedBranchId] = useState(BRANCHES[0].id);
   const [copied, setCopied] = useState(false);
-  const address = "Jl. Kb. Kacang 9 No.64, RT.1/RW.3, Kb. Kacang, Kecamatan Tanah Abang, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10240";
-  const mapUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521235313271!2d106.81559817582528!3d-6.194729193792945!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f16d2a44a6ab%3A0xc3fa595e1e70e176!2sAyam%20Penyet%20Cabe%20Ijo%20AA%20Sipit!5e0!3m2!1sid!2sid!4v1719293400000!5m2!1sid!2sid";
-  const directionsUrl = "https://maps.app.goo.gl/19Rsw2K5QkGj3g8A8"; // Direct google maps share link
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(address);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const selectedBranch =
+    BRANCHES.find((b) => b.id === selectedBranchId) ?? BRANCHES[0];
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(selectedBranch.address);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
   };
 
   return (
-    <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex-grow font-sans">
-      {/* Header Section */}
-      <div className="mb-10 text-left">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-green-light text-brand-green text-xs font-bold uppercase tracking-wider mb-2">
-          <Compass size={14} className="animate-spin-slow" />
-          Kunjungi Outlet Kami
-        </span>
-        <h1 className="text-4xl md:text-5xl font-extrabold text-brand-green tracking-tight">
-          Lokasi & Jam Buka
-        </h1>
-        <p className="mt-3 text-gray-600 max-w-2xl text-base md:text-lg leading-relaxed">
-          Nikmati sensasi pedas gurih langsung di warung kami. Kami siap menyambut kehadiran Anda dengan hidangan hangat yang higienis dan nikmat.
-        </p>
+    <section className="mx-auto w-full max-w-7xl flex-grow px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      {/* Header */}
+      <div className="mb-8 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green-light px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-green">
+            <Compass size={14} />
+            Kunjungi Outlet Kami
+          </span>
+          <h1 className="mt-3 text-3xl font-black tracking-tight text-brand-ink sm:text-4xl lg:text-5xl">
+            Lokasi & Jam Buka
+          </h1>
+          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-gray-600 sm:text-base">
+            Nikmati sensasi pedas gurih langsung di warung kami. Tersedia dua
+            cabang strategis di Jakarta Pusat yang buka setiap hari.
+          </p>
+        </div>
+
+        {/* Branch Switcher */}
+        <div className="inline-flex w-full rounded-2xl border border-emerald-950/10 bg-white p-1.5 shadow-xs sm:w-auto">
+          {BRANCHES.map((branch) => {
+            const active = branch.id === selectedBranch.id;
+            return (
+              <button
+                key={branch.id}
+                type="button"
+                onClick={() => {
+                  setSelectedBranchId(branch.id);
+                  setCopied(false);
+                }}
+                className={`flex-1 cursor-pointer rounded-xl px-4 py-2.5 text-xs font-extrabold transition-all sm:flex-initial sm:text-sm ${
+                  active
+                    ? "bg-brand-green text-white shadow-xs"
+                    : "text-gray-600 hover:bg-brand-cream hover:text-brand-green"
+                }`}
+              >
+                {branch.shortName}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-
-        {/* Left Side: Map Container */}
-        <div className="lg:col-span-7 flex flex-col h-full">
-          <div className="bg-white rounded-3xl border border-gray-100 p-3 shadow-md hover:shadow-lg transition-shadow flex-grow flex flex-col min-h-[400px] lg:min-h-[500px]">
-            <div className="relative w-full flex-grow rounded-2xl overflow-hidden border border-gray-100 shadow-inner">
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+        {/* Map Container */}
+        <div className="flex flex-col lg:col-span-7">
+          <div className="flex flex-grow flex-col rounded-3xl border border-emerald-950/10 bg-white p-3 shadow-sm sm:p-4">
+            <div className="relative min-h-[300px] w-full flex-grow overflow-hidden rounded-2xl border border-gray-100 bg-brand-cream sm:min-h-[400px] lg:min-h-[500px]">
               <iframe
-                src={mapUrl}
+                key={selectedBranch.id}
+                src={selectedBranch.mapEmbedUrl}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
-                allowFullScreen={true}
+                allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="absolute inset-0 w-full h-full"
-                title="Ayam Penyet Cabe Ijo AA Sipit Location Map"
-              ></iframe>
+                className="absolute inset-0 h-full w-full"
+                title={`Peta Lokasi ${selectedBranch.name}`}
+              />
             </div>
 
-            {/* Quick Map Action Bar */}
-            <div className="flex flex-col sm:flex-row justify-between items-center mt-3 gap-3 px-2 py-1">
-              <div className="flex items-center gap-2 text-xs text-gray-500">
-                <span className="w-2 h-2 rounded-full bg-brand-green animate-ping"></span>
-                <span>Berlokasi strategis di dekat Grand Indonesia & Plaza Indonesia</span>
+            <div className="mt-3 flex flex-col items-start justify-between gap-3 px-1 py-1 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-2 text-xs font-medium text-gray-600">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand-green" />
+                <span>{selectedBranch.landmark}</span>
               </div>
+
               <a
-                href={directionsUrl}
+                href={selectedBranch.directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto bg-brand-green hover:bg-[#0f4b2a] text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-brand-green-dark sm:w-auto"
               >
                 <Navigation size={14} />
-                Petunjuk Arah Google Maps
+                Buka Google Maps
                 <ExternalLink size={12} />
               </a>
             </div>
           </div>
         </div>
 
-        {/* Right Side: Information Cards */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
+        {/* Info Cards */}
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          {/* Address Card */}
+          <div className="flex flex-col justify-between gap-5 rounded-3xl border border-emerald-950/10 bg-white p-6 shadow-xs sm:p-7">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-green-light text-brand-green">
+                  <MapPin size={20} />
+                </div>
+                <div>
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                    Outlet Terpilih
+                  </span>
+                  <h2 className="text-lg font-black text-brand-ink">
+                    {selectedBranch.name}
+                  </h2>
+                </div>
+              </div>
 
-          {/* Card 1: Address Detail */}
-          <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-md hover:shadow-lg transition-shadow text-left flex flex-col justify-between h-fit gap-6">
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-brand-green-light text-brand-green flex items-center justify-center shadow-xs">
-                <MapPin size={22} className="stroke-[2.5]" />
+              <p className="text-sm leading-relaxed text-gray-600">
+                {selectedBranch.address}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-brand-green/30 bg-brand-green-light/40 px-4 py-2.5 text-xs font-extrabold text-brand-green transition-colors hover:bg-brand-green hover:text-white sm:text-sm"
+            >
+              {copied ? (
+                <>
+                  <Check size={16} />
+                  Alamat Berhasil Disalin
+                </>
+              ) : (
+                <>
+                  <Copy size={16} />
+                  Salin Alamat Outlet
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Operating Hours & Contact */}
+          <div className="space-y-5 rounded-3xl border border-emerald-950/10 bg-white p-6 shadow-xs sm:p-7">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-green-light text-brand-green">
+                <Clock size={20} />
               </div>
               <div>
-                <h3 className="text-xl font-black text-gray-800">Alamat Outlet</h3>
-                <p className="mt-3 text-sm sm:text-base text-gray-600 leading-relaxed font-medium">
-                  {address}
+                <h3 className="text-lg font-black text-brand-ink">
+                  Jam Operasional
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Buka setiap hari termasuk hari libur
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <button
-                onClick={handleCopy}
-                className="flex-1 border-2 border-brand-green text-brand-green bg-white hover:bg-brand-green-light px-5 py-3 rounded-2xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <Check size={16} className="text-brand-green stroke-[3]" />
-                    Berhasil Disalin
-                  </>
-                ) : (
-                  <>
-                    <Copy size={16} />
-                    Salin Alamat
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Card 2: Operating Hours & Contacts */}
-          <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-md hover:shadow-lg transition-shadow text-left flex flex-col gap-6">
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-brand-green-light text-brand-green flex items-center justify-center shadow-xs">
-                <Clock size={22} className="stroke-[2.5]" />
-              </div>
-              <div>
-                <h3 className="text-xl font-black text-gray-800">Jam Operasional</h3>
-                <div className="mt-4 space-y-2.5">
-                  <div className="flex justify-between items-center text-sm font-medium border-b border-gray-50 pb-2">
-                    <span className="text-gray-500">Senin - Minggu</span>
-                    <span className="text-brand-green font-bold bg-brand-green-light/60 px-3 py-1 rounded-lg text-xs">
-                      08:00 - 23:00 WIB
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs text-gray-400">
-                    <span>* Hari Libur Nasional</span>
-                    <span>Tetap Buka</span>
-                  </div>
-                </div>
+            <div className="space-y-2.5 rounded-2xl bg-brand-cream/60 p-4 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-gray-600">
+                  Senin – Minggu
+                </span>
+                <span className="rounded-lg bg-brand-green-light px-3 py-1 text-xs font-extrabold text-brand-green">
+                  {selectedBranch.hours}
+                </span>
               </div>
             </div>
 
-            <div className="border-t border-gray-100 pt-5 space-y-3">
+            <div className="flex items-center justify-between border-t border-gray-100 pt-4">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-brand-green-light/40 text-brand-green flex items-center justify-center">
-                  <Phone size={16} />
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-green-light/70 text-brand-green">
+                  <Phone size={17} />
                 </div>
                 <div>
-                  <span className="block text-[10px] text-gray-400 uppercase font-black tracking-wider leading-none">Hubungi Kami</span>
-                  <a href="tel:+6285706283725" className="text-sm font-extrabold text-gray-700 hover:text-brand-green transition-colors">
-                    085706283725
+                  <span className="block text-[10px] font-black uppercase tracking-wider text-gray-400">
+                    Telepon / WhatsApp
+                  </span>
+                  <a
+                    href={`tel:${BRAND_INFO.phoneRaw}`}
+                    className="text-sm font-extrabold text-brand-ink hover:text-brand-green"
+                  >
+                    {BRAND_INFO.phoneDisplay}
                   </a>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Small promo card */}
-          <div className="bg-brand-green text-white rounded-3xl p-6 md:p-8 text-left relative overflow-hidden flex-grow flex flex-col justify-center">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[#0f4b2a] rounded-full blur-2xl opacity-60 -mr-10 -mt-10"></div>
-            <h4 className="text-lg font-black leading-snug relative z-10">Layanan Delivery & Pesan Online</h4>
-            <p className="mt-2 text-xs text-brand-green-light leading-relaxed max-w-xs relative z-10">
-              Tidak sempat datang ke outlet? Pesan langsung melalui GoFood, GrabFood, atau hubungi CS kami lewat WhatsApp.
-            </p>
-            <div className="mt-4 flex gap-2 relative z-10">
-              <a
-                href="https://gofood.link"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white text-brand-green font-bold text-xs px-4 py-2 rounded-xl hover:bg-brand-cream transition-colors text-center cursor-pointer"
-              >
-                GoFood
-              </a>
-              <a
-                href="https://grab.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white text-brand-green font-bold text-xs px-4 py-2 rounded-xl hover:bg-brand-cream transition-colors text-center cursor-pointer"
-              >
-                GrabFood
-              </a>
-              <a
-                href="https://wa.me/6285706283725"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#25D366] text-white font-bold text-xs px-4 py-2 rounded-xl hover:bg-[#20ba5a] transition-colors text-center cursor-pointer"
-              >
-                WhatsApp
-              </a>
+          {/* Delivery CTA Card */}
+          <div className="relative overflow-hidden rounded-3xl bg-brand-green-dark p-6 text-white shadow-md sm:p-7">
+            <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-brand-green/60 blur-2xl" />
+            <div className="relative z-10 space-y-3">
+              <h3 className="text-lg font-black">
+                Layanan Delivery & Pesan Cepat
+              </h3>
+              <p className="text-xs leading-relaxed text-white/80 sm:text-sm">
+                Tidak sempat mampir? Pesan langsung dari{" "}
+                {selectedBranch.name} lewat GoFood atau chat WhatsApp kami.
+              </p>
+
+              <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2">
+                <a
+                  href={selectedBranch.gofoodUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-brand-green transition-colors hover:bg-brand-cream"
+                >
+                  <ShoppingBag size={15} />
+                  GoFood {selectedBranch.shortName}
+                </a>
+                <a
+                  href={BRAND_INFO.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-extrabold text-white transition-colors hover:bg-[#20ba5a]"
+                >
+                  <MessageCircle size={15} />
+                  Order WhatsApp
+                </a>
+              </div>
             </div>
           </div>
-
         </div>
-
       </div>
     </section>
   );

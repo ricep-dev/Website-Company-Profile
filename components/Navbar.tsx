@@ -2,20 +2,32 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Menu, X, ShoppingBag, MessageCircle } from "lucide-react";
+import { BRAND_INFO } from "@/lib/data";
+
+export type TabKey = "home" | "menu" | "location";
 
 interface NavbarProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
+  activeTab: TabKey;
+  setActiveTab: (tab: TabKey) => void;
+  cartCount: number;
+  onOpenCart: () => void;
 }
 
-export default function Navbar({ activeTab, setActiveTab }: NavbarProps) {
+export default function Navbar({
+  activeTab,
+  setActiveTab,
+  cartCount,
+  onOpenCart,
+}: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleNavClick = (tab: string, e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleNavClick = (tab: TabKey, e?: React.MouseEvent) => {
+    e?.preventDefault();
     setActiveTab(tab);
     setIsOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handlePromoClick = (e: React.MouseEvent) => {
@@ -25,146 +37,192 @@ export default function Navbar({ activeTab, setActiveTab }: NavbarProps) {
 
     window.setTimeout(() => {
       document.getElementById("promo")?.scrollIntoView({ behavior: "smooth" });
-    }, 80);
+    }, 100);
   };
 
+  const navLinks: { label: string; tab?: TabKey; onClick: (e: React.MouseEvent) => void; active: boolean }[] = [
+    {
+      label: "Beranda",
+      tab: "home",
+      onClick: (e) => handleNavClick("home", e),
+      active: activeTab === "home",
+    },
+    {
+      label: "Menu",
+      tab: "menu",
+      onClick: (e) => handleNavClick("menu", e),
+      active: activeTab === "menu",
+    },
+    {
+      label: "Promo",
+      onClick: handlePromoClick,
+      active: false,
+    },
+    {
+      label: "Lokasi",
+      tab: "location",
+      onClick: (e) => handleNavClick("location", e),
+      active: activeTab === "location",
+    },
+  ];
+
   return (
-    <nav className="bg-white border-b border-gray-100 shadow-xs sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-20">
-          {/* Left: Logo */}
-          <div
-            onClick={(e) => handleNavClick("home", e)}
-            className="flex-shrink-0 flex items-center gap-2 cursor-pointer"
+    <header className="sticky top-0 z-50 border-b border-emerald-950/10 bg-white/85 backdrop-blur-md">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-3 sm:h-20">
+          {/* Left: Brand Logo */}
+          <button
+            type="button"
+            onClick={() => handleNavClick("home")}
+            className="group flex min-w-0 cursor-pointer items-center gap-2.5 text-left sm:gap-3"
           >
-            <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center border-2 border-brand-green-light">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-brand-green/20 bg-brand-cream shadow-xs transition-transform duration-300 group-hover:scale-105 sm:h-12 sm:w-12">
               <Image
                 src="/images/logo.png"
                 alt="Logo Ayam Penyet Cabe Ijo AA Sipit"
                 width={48}
                 height={48}
                 priority
-                className="w-full h-full object-cover scale-110"
+                className="h-full w-full scale-110 object-cover"
               />
             </div>
-            <span className="font-extrabold text-sm sm:text-base md:text-lg tracking-wider text-brand-green font-sans leading-none max-w-[200px] sm:max-w-none">
-              AYAM PENYET CABE IJO AA SIPIT
-            </span>
-          </div>
+            <div className="min-w-0">
+              <span className="block truncate text-xs font-black uppercase tracking-wider text-brand-green sm:text-sm md:text-base">
+                AA Sipit
+              </span>
+              <span className="block truncate text-[10px] font-semibold text-gray-500 sm:text-xs">
+                Ayam Penyet Cabe Ijo
+              </span>
+            </div>
+          </button>
 
           {/* Center: Desktop Nav Links */}
-          <div className="hidden md:flex space-x-8 items-center">
-            <a
-              href="#"
-              onClick={(e) => handleNavClick("home", e)}
-              className={`font-semibold text-sm transition-colors py-2 relative ${activeTab === "home"
-                  ? "text-brand-green after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[3px] after:bg-brand-green after:rounded-full"
-                  : "text-gray-500 hover:text-brand-green"
+          <nav
+            aria-label="Navigasi utama"
+            className="hidden items-center gap-1 rounded-full border border-emerald-950/10 bg-brand-cream/70 p-1.5 md:flex"
+          >
+            {navLinks.map((item) => (
+              <a
+                key={item.label}
+                href="#"
+                onClick={item.onClick}
+                className={`relative rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                  item.active
+                    ? "bg-brand-green text-white shadow-xs"
+                    : "text-gray-600 hover:bg-white/80 hover:text-brand-green"
                 }`}
-            >
-              Home
-            </a>
-            <a
-              href="#"
-              onClick={(e) => handleNavClick("menu", e)}
-              className={`font-semibold text-sm transition-colors py-2 relative ${activeTab === "menu"
-                  ? "text-brand-green after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[3px] after:bg-brand-green after:rounded-full"
-                  : "text-gray-500 hover:text-brand-green"
-                }`}
-            >
-              Menu
-            </a>
-            <a
-              href="#"
-              onClick={handlePromoClick}
-              className="text-gray-500 hover:text-brand-green font-semibold text-sm transition-colors"
-            >
-              Promo
-            </a>
-            <a
-              href="#"
-              onClick={(e) => handleNavClick("location", e)}
-              className={`font-semibold text-sm transition-colors py-2 relative ${activeTab === "location"
-                  ? "text-brand-green after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[3px] after:bg-brand-green after:rounded-full"
-                  : "text-gray-500 hover:text-brand-green"
-                }`}
-            >
-              Location
-            </a>
-          </div>
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
-          {/* Right: Desktop CTA */}
-          <div className="hidden md:flex items-center">
+          {/* Right: Desktop Actions */}
+          <div className="hidden items-center gap-2.5 md:flex">
             <button
-              onClick={(e) => handleNavClick("menu", e)}
-              className="bg-brand-green hover:bg-[#0f4b2a] text-white px-6 py-2.5 rounded-full font-bold text-sm shadow-xs transition-all transform hover:scale-102 cursor-pointer"
+              type="button"
+              onClick={onOpenCart}
+              aria-label="Buka keranjang pesanan"
+              className="relative inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-emerald-950/15 bg-white px-4 text-sm font-bold text-brand-ink transition-all hover:border-brand-green/40 hover:bg-brand-green-light/50"
             >
-              Order Now
+              <ShoppingBag size={17} className="text-brand-green" />
+              <span>Pesanan</span>
+              {cartCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-red px-1.5 text-[11px] font-black text-white">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNavClick("menu")}
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-brand-green px-5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-brand-green-dark hover:shadow-md"
+            >
+              Pesan Sekarang
             </button>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="flex items-center md:hidden">
+          {/* Mobile Actions */}
+          <div className="flex items-center gap-2 md:hidden">
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-brand-green hover:bg-gray-50 focus:outline-none transition-colors"
+              type="button"
+              onClick={onOpenCart}
+              aria-label="Buka keranjang pesanan"
+              className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-emerald-950/10 bg-brand-cream/70 text-brand-green transition-colors hover:bg-brand-green-light"
             >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
+              <ShoppingBag size={19} />
+              {cartCount > 0 && (
+                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-brand-red px-1 text-[10px] font-black text-white">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsOpen((prev) => !prev)}
+              aria-label={isOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-expanded={isOpen}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-emerald-950/10 bg-white text-gray-700 transition-colors hover:bg-brand-green-light hover:text-brand-green"
+            >
+              {isOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden bg-white border-b border-gray-100 px-4 pt-2 pb-4 space-y-2 shadow-lg animate-in slide-in-from-top duration-200">
-          <a
-            href="#"
-            onClick={(e) => handleNavClick("home", e)}
-            className={`block px-3 py-2 rounded-md text-base font-semibold ${activeTab === "home"
-                ? "text-brand-green bg-brand-green-light"
-                : "text-gray-600 hover:text-brand-green hover:bg-brand-green-light/30"
-              }`}
+      {/* Mobile Dropdown Drawer */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="overflow-hidden border-t border-emerald-950/10 bg-white/95 backdrop-blur-md md:hidden"
           >
-            Home
-          </a>
-          <a
-            href="#"
-            onClick={(e) => handleNavClick("menu", e)}
-            className={`block px-3 py-2 rounded-md text-base font-semibold ${activeTab === "menu"
-                ? "text-brand-green bg-brand-green-light"
-                : "text-gray-600 hover:text-brand-green hover:bg-brand-green-light/30"
-              }`}
-          >
-            Menu
-          </a>
-          <a
-            href="#"
-            onClick={handlePromoClick}
-            className="block px-3 py-2 rounded-md text-base font-semibold text-gray-600 hover:text-brand-green hover:bg-brand-green-light/30"
-          >
-            Promo
-          </a>
-          <a
-            href="#"
-            onClick={(e) => handleNavClick("location", e)}
-            className={`block px-3 py-2 rounded-md text-base font-semibold ${activeTab === "location"
-                ? "text-brand-green bg-brand-green-light"
-                : "text-gray-600 hover:text-brand-green hover:bg-brand-green-light/30"
-              }`}
-          >
-            Location
-          </a>
-          <div className="pt-4 pb-2 border-t border-gray-100">
-            <button
-              onClick={(e) => handleNavClick("menu", e)}
-              className="w-full bg-brand-green hover:bg-[#0f4b2a] text-white py-3 rounded-full font-bold text-base transition-colors shadow-xs cursor-pointer"
-            >
-              Order Now
-            </button>
-          </div>
-        </div>
-      )}
-    </nav>
+            <div className="space-y-1.5 px-4 pb-5 pt-3">
+              {navLinks.map((item) => (
+                <a
+                  key={item.label}
+                  href="#"
+                  onClick={item.onClick}
+                  className={`flex min-h-11 items-center justify-between rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
+                    item.active
+                      ? "bg-brand-green-light text-brand-green"
+                      : "text-gray-700 hover:bg-brand-cream hover:text-brand-green"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.active && (
+                    <span className="h-2 w-2 rounded-full bg-brand-green" />
+                  )}
+                </a>
+              ))}
+
+              <div className="grid grid-cols-2 gap-2.5 pt-3">
+                <button
+                  type="button"
+                  onClick={() => handleNavClick("menu")}
+                  className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-brand-green px-4 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-brand-green-dark"
+                >
+                  Lihat Menu
+                </button>
+                <a
+                  href={BRAND_INFO.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#20ba5a]"
+                >
+                  <MessageCircle size={16} />
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }

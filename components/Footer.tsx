@@ -1,14 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { Share2, Phone } from "lucide-react";
+import { Share2, Phone, MapPin, Clock, MessageCircle, ExternalLink } from "lucide-react";
+import { BRAND_INFO, BRANCHES } from "@/lib/data";
+import type { TabKey } from "./Navbar";
 
 interface FooterProps {
-  setActiveTab?: (tab: string) => void;
+  setActiveTab?: (tab: TabKey) => void;
 }
 
 export default function Footer({ setActiveTab }: FooterProps) {
-  const handleLinkClick = (tab: string, e: React.MouseEvent) => {
+  const handleLinkClick = (tab: TabKey, e: React.MouseEvent) => {
     if (setActiveTab) {
       e.preventDefault();
       setActiveTab(tab);
@@ -16,54 +18,99 @@ export default function Footer({ setActiveTab }: FooterProps) {
     }
   };
 
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: BRAND_INFO.name,
+          text: `${BRAND_INFO.name} — ${BRAND_INFO.tagline}`,
+          url: window.location.href,
+        });
+      } catch {
+        // User cancelled share sheet
+      }
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(window.location.href);
+    }
+  };
+
   return (
-    <footer className="bg-white border-t border-gray-100 text-gray-600 py-12 mt-16 font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* Main Footer Links */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10 text-left">
-
-          {/* Column 1: Brand Info */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center border border-brand-green-light">
+    <footer className="mt-auto border-t border-emerald-950/15 bg-brand-green-dark text-white">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Brand Summary */}
+          <div className="space-y-4 lg:col-span-4">
+            <div className="flex items-center gap-3">
+              <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-white/20 bg-white">
                 <Image
                   src="/images/logo.png"
                   alt="Logo Ayam Penyet Cabe Ijo AA Sipit"
-                  width={40}
-                  height={40}
-                  className="w-full h-full object-cover scale-110"
+                  width={44}
+                  height={44}
+                  className="h-full w-full scale-110 object-cover"
                 />
               </div>
-              <span className="font-extrabold text-lg tracking-wider text-brand-green font-sans">
-                AA Sipit
-              </span>
+              <div>
+                <span className="block text-base font-black tracking-wide text-white">
+                  {BRAND_INFO.name}
+                </span>
+                <span className="text-xs font-semibold text-brand-gold">
+                  {BRAND_INFO.tagline} • Sejak {BRAND_INFO.since}
+                </span>
+              </div>
             </div>
-            <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
-              Real Spice, Real Local. Warisan rasa sambal ijo yang tak terlupakan sejak tahun 2010.
+            <p className="max-w-sm text-sm leading-relaxed text-white/75">
+              Warisan kuliner penyetan nusantara dengan ayam ungkep rempah empuk
+              dan sambal cabe ijo ulek segar setiap hari di Jakarta Pusat.
             </p>
+            <div className="flex items-center gap-2.5 pt-1">
+              <a
+                href={BRAND_INFO.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25D366] px-4 text-xs font-bold text-white transition-transform hover:-translate-y-0.5 hover:bg-[#20ba5a]"
+              >
+                <MessageCircle size={15} />
+                WhatsApp
+              </a>
+              <a
+                href={`tel:${BRAND_INFO.phoneRaw}`}
+                aria-label="Hubungi telepon"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <Phone size={16} />
+              </a>
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Bagikan halaman"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <Share2 size={16} />
+              </button>
+            </div>
           </div>
 
-          {/* Column 2: Navigasi */}
-          <div>
-            <h4 className="font-extrabold text-sm text-brand-green uppercase tracking-wider mb-4">
+          {/* Navigasi */}
+          <div className="lg:col-span-2">
+            <h4 className="mb-4 text-xs font-black uppercase tracking-widest text-brand-gold">
               Navigasi
             </h4>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2.5 text-sm text-white/80">
               <li>
                 <a
                   href="#"
                   onClick={(e) => handleLinkClick("home", e)}
-                  className="hover:text-brand-green transition-colors"
+                  className="transition-colors hover:text-white"
                 >
-                  Our Story
+                  Beranda & Cerita
                 </a>
               </li>
               <li>
                 <a
                   href="#"
                   onClick={(e) => handleLinkClick("menu", e)}
-                  className="text-brand-green font-semibold hover:underline"
+                  className="transition-colors hover:text-white"
                 >
                   Menu Lengkap
                 </a>
@@ -72,92 +119,85 @@ export default function Footer({ setActiveTab }: FooterProps) {
                 <a
                   href="#"
                   onClick={(e) => handleLinkClick("location", e)}
-                  className="hover:text-brand-green transition-colors"
+                  className="transition-colors hover:text-white"
                 >
                   Lokasi Cabang
                 </a>
               </li>
-              <li>
-                <a href="#" className="hover:text-brand-green transition-colors">
-                  Hubungi Kami
-                </a>
-              </li>
             </ul>
           </div>
 
-          {/* Column 3: Temukan Kami */}
-          <div>
-            <h4 className="font-extrabold text-sm text-brand-green uppercase tracking-wider mb-4">
-              Temukan Kami
+          {/* Pesan Online */}
+          <div className="lg:col-span-3">
+            <h4 className="mb-4 text-xs font-black uppercase tracking-widest text-brand-gold">
+              Pesan Online
             </h4>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2.5 text-sm text-white/80">
+              {BRANCHES.map((branch) => (
+                <li key={branch.id}>
+                  <a
+                    href={branch.gofoodUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+                  >
+                    <span>GoFood {branch.shortName}</span>
+                    <ExternalLink size={12} className="opacity-70" />
+                  </a>
+                </li>
+              ))}
               <li>
-                <a href="#" className="hover:text-brand-green transition-colors">
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-brand-green transition-colors">
-                  WhatsApp
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-brand-green transition-colors">
-                  GoFood
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-brand-green transition-colors">
-                  GrabFood
+                <a
+                  href={BRAND_INFO.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+                >
+                  <span>Order Langsung WhatsApp</span>
+                  <ExternalLink size={12} className="opacity-70" />
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Jam Operasional */}
-          <div className="flex flex-col gap-4">
-            <div>
-              <h4 className="font-extrabold text-sm text-brand-green uppercase tracking-wider mb-3">
-                Jam Operasional
-              </h4>
-              <p className="text-sm text-gray-600 font-medium">
-                Setiap Hari: 08.00 - 21.00 WIB
-              </p>
-            </div>
-
-            {/* Action Buttons (Share and Phone) */}
-            <div className="flex gap-3">
-              <button
-                onClick={() => {
-                  if (navigator.share) {
-                    navigator.share({
-                      title: "Cabe Ijo AA Sipit",
-                      url: window.location.href,
-                    });
-                  } else {
-                    alert("Link disalin ke papan klip!");
-                    navigator.clipboard.writeText(window.location.href);
-                  }
-                }}
-                className="w-10 h-10 rounded-full bg-brand-green-light text-brand-green flex items-center justify-center hover:bg-brand-green hover:text-white transition-all cursor-pointer"
-                aria-label="Bagikan"
-              >
-                <Share2 size={16} />
-              </button>
-              <a
-                href="tel:+628123456789"
-                className="w-10 h-10 rounded-full bg-brand-green-light text-brand-green flex items-center justify-center hover:bg-brand-green hover:text-white transition-all"
-                aria-label="Hubungi Kami"
-              >
-                <Phone size={16} />
-              </a>
+          {/* Outlet & Jam Buka */}
+          <div className="space-y-3 lg:col-span-3">
+            <h4 className="text-xs font-black uppercase tracking-widest text-brand-gold">
+              Jam Operasional & Kontak
+            </h4>
+            <div className="space-y-2.5 text-sm text-white/80">
+              <div className="flex items-start gap-2.5">
+                <Clock size={16} className="mt-0.5 shrink-0 text-brand-gold" />
+                <div>
+                  <p className="font-semibold text-white">Setiap Hari</p>
+                  <p className="text-xs text-white/70">{BRAND_INFO.hours}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <MapPin size={16} className="mt-0.5 shrink-0 text-brand-gold" />
+                <p className="text-xs leading-relaxed text-white/75">
+                  Kebon Kacang & Tenaga Listrik, Tanah Abang, Jakarta Pusat
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Phone size={16} className="shrink-0 text-brand-gold" />
+                <a
+                  href={`tel:${BRAND_INFO.phoneRaw}`}
+                  className="text-xs font-semibold text-white hover:underline"
+                >
+                  {BRAND_INFO.phoneDisplay}
+                </a>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-gray-100 pt-8 mt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-400">
-          <p>© 2026 Ayam Penyet Cabe Ijo AA Sipit. Real Spice, Real Local.</p>
+        {/* Bottom Copyright */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs text-white/60 sm:flex-row sm:text-left">
+          <p>
+            © {new Date().getFullYear()} {BRAND_INFO.name}. All rights reserved.
+          </p>
+          <p>{BRAND_INFO.tagline} • Jakarta Pusat</p>
         </div>
       </div>
     </footer>
